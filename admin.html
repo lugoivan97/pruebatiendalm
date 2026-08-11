@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador | Autoservicio</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <a href="index.html" class="logo">
+                <span>⚙️ Panel de Control</span>
+            </a>
+            <a href="index.html" class="cart-btn" style="text-decoration: none;">
+                👀 Ver Tienda
+            </a>
+        </div>
+    </header>
+
+    <main class="main-container" style="margin-top: 30px;">
+        <div class="admin-panel" style="flex-direction: column; align-items: flex-start; gap: 20px; padding: 24px;">
+            <h2>📊 Carga de Precios y Productos</h2>
+            <p style="font-size: 14px; color: var(--text-muted);">
+                Subí el archivo <strong>ppp.csv</strong> exportado desde la caja registradora para actualizar la tienda automáticamente.
+            </p>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px;">
+                <label for="csv-file" class="admin-btn" style="font-size: 15px; padding: 12px 20px;">
+                    📂 Cargar ppp.csv de Caja
+                </label>
+                <input type="file" id="csv-file" accept=".csv" onchange="cargarCSVDirecto(event)" style="display: none;">
+
+                <button type="button" class="admin-btn" style="background-color: #757575; font-size: 15px; padding: 12px 20px;" onclick="restablecerPredeterminados()">
+                    🔄 Restablecer a Datos Iniciales
+                </button>
+            </div>
+
+            <div id="status-message" style="margin-top: 15px; font-weight: bold; font-size: 14px;"></div>
+        </div>
+        <!-- BLOQUE: Carga de Fotos -->
+<div class="admin-panel" style="flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; margin-top: 24px;">
+    <h2>📸 Vincular Fotos a Productos</h2>
+    <p style="font-size: 14px; color: var(--text-muted);">
+        Asociá imágenes a los productos cargados usando su código de barras.
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; width: 100%; max-width: 600px; margin-top: 8px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label for="img-barcode" style="font-size: 13px; font-weight: 600; color: #444;">Código de Barras</label>
+            <input type="text" id="img-barcode" placeholder="Ej: 7791234567890" style="padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; width: 100%; background: #fafafa;">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 13px; font-weight: 600; color: #444;">Seleccionar Imagen</label>
+            <label for="img-file" class="admin-btn" style="background-color: #ffffff; color: var(--text-color, #333); border: 1px solid #ccc; font-size: 14px; padding: 11px 16px; text-align: center; justify-content: center; width: 100%;">
+                🖼️ Seleccionar Foto
+            </label>
+            <input type="file" id="img-file" accept="image/*" onchange="mostrarNombreArchivo(event)" style="display: none;">
+            <span id="file-name" style="font-size: 12px; color: #777; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Ningún archivo seleccionado</span>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; align-items: center; margin-top: 8px; flex-wrap: wrap;">
+        <button type="button" class="admin-btn" style="font-size: 15px; padding: 12px 24px;" onclick="guardarFotoDB()">
+            💾 Guardar Imagen
+        </button>
+        <div id="img-status" style="font-weight: 600; font-size: 14px;"></div>
+    </div>
+</div>
+    </main>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

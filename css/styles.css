@@ -1,7 +1,7 @@
 :root {
     --primary: #E65100;       /* Naranja principal */
     --primary-hover: #BF360C; /* Naranja oscuro */
-    --accent: #D84315;        /* Ocre / Terracota */
+    --accent: #D84315;        /* Terracota / Ocre */
     --bg-light: #FAFAFA;      /* Fondo claro */
     --text-dark: #212121;
     --text-muted: #757575;
@@ -18,6 +18,14 @@
     padding: 0;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
+}
+
+/* RESET PARA BOTONES EN MÓVILES (iOS / SAMSUNG / CHROME) */
+button, input[type="button"], input[type="submit"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    font-family: inherit;
 }
 
 body {
@@ -89,6 +97,7 @@ header {
     border-radius: 6px 0 0 6px;
     outline: none;
     font-size: 14px;
+    background-color: #FFFFFF;
 }
 
 .search-bar button {
@@ -102,7 +111,7 @@ header {
     font-size: 14px;
 }
 
-/* BANNER PROMOCIONAL */
+/* BANNER PROMOCIONAL Y SECCIÓN ADMIN */
 .hero-banner {
     background: linear-gradient(135deg, var(--primary), var(--accent));
     color: white;
@@ -121,6 +130,31 @@ header {
     opacity: 0.95;
 }
 
+.admin-panel {
+    background: #FFF3E0;
+    border: 1px dashed var(--primary);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 15px auto;
+    max-width: 1200px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.admin-btn {
+    background-color: var(--primary);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-block;
+}
+
 /* CONTENIDO PRINCIPAL */
 .main-container {
     max-width: 1200px;
@@ -128,7 +162,7 @@ header {
     padding: 0 12px;
 }
 
-/* CATEGORIAS */
+/* CATEGORÍAS DInÁMICAS */
 .categories {
     display: flex;
     gap: 10px;
@@ -139,7 +173,8 @@ header {
 }
 
 .cat-btn {
-    background: white;
+    background: #FFFFFF;
+    color: var(--text-dark);
     border: 1px solid #ddd;
     padding: 8px 18px;
     border-radius: 20px;
@@ -152,7 +187,7 @@ header {
 
 .cat-btn.active, .cat-btn:hover {
     background-color: var(--primary);
-    color: white;
+    color: #FFFFFF;
     border-color: var(--primary);
 }
 
@@ -165,7 +200,7 @@ header {
 }
 
 .product-card {
-    background: white;
+    background: #FFFFFF;
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     padding: 12px;
@@ -201,45 +236,46 @@ header {
     margin-bottom: 10px;
 }
 
-/* CONTROLES DE CANTIDAD EN TARJETA AUTOSERVICIO */
+/* CONTROLES DE CANTIDAD */
 .qty-controls {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #f1f1f1;
+    background: #F1F1F1;
     border-radius: 6px;
     padding: 4px;
     margin-bottom: 10px;
 }
 
 .qty-btn {
-    background: white;
-    border: 1px solid #ccc;
+    background-color: #FFFFFF;
+    color: var(--text-dark);
+    border: 1px solid #CCCCCC;
     border-radius: 4px;
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     font-weight: bold;
     font-size: 16px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--text-dark);
 }
 
 .qty-btn:active {
-    background: #e0e0e0;
+    background-color: #E0E0E0;
 }
 
 .qty-val {
     font-weight: bold;
     font-size: 14px;
     padding: 0 8px;
+    color: var(--text-dark);
 }
 
 .add-btn {
     background-color: var(--primary);
-    color: white;
+    color: #FFFFFF;
     border: none;
     padding: 10px;
     border-radius: 6px;
@@ -250,11 +286,11 @@ header {
     transition: background 0.2s;
 }
 
-.add-btn:hover {
+.add-btn:hover, .add-btn:active {
     background-color: var(--primary-hover);
 }
 
-/* DRAWER DEL CARRITO */
+/* CARRITO LATERAL */
 .cart-overlay {
     position: fixed;
     top: 0;
@@ -273,7 +309,7 @@ header {
     width: 100%;
     max-width: 400px;
     height: 100%;
-    background: white;
+    background: #FFFFFF;
     box-shadow: -2px 0 10px rgba(0,0,0,0.2);
     padding: 20px;
     display: flex;
@@ -333,13 +369,17 @@ header {
 }
 
 .cart-item-qty button {
-    background: #eee;
-    border: 1px solid #ccc;
+    background-color: #EEEEEE;
+    color: var(--text-dark);
+    border: 1px solid #CCCCCC;
     border-radius: 4px;
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     cursor: pointer;
     font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .cart-footer {
@@ -357,7 +397,6 @@ header {
     margin-bottom: 15px;
 }
 
-/* BOTONES DE CHECKOUT */
 .checkout-actions {
     display: flex;
     flex-direction: column;
@@ -366,7 +405,7 @@ header {
 
 .btn-wsp {
     background-color: var(--whatsapp);
-    color: white;
+    color: #FFFFFF;
     border: none;
     padding: 12px;
     border-radius: 6px;
@@ -381,13 +420,13 @@ header {
     transition: background 0.2s;
 }
 
-.btn-wsp:hover {
+.btn-wsp:hover, .btn-wsp:active {
     background-color: var(--whatsapp-hover);
 }
 
 .btn-pay {
     background-color: var(--pay-online);
-    color: white;
+    color: #FFFFFF;
     border: none;
     padding: 12px;
     border-radius: 6px;
@@ -402,7 +441,7 @@ header {
     transition: background 0.2s;
 }
 
-.btn-pay:hover {
+.btn-pay:hover, .btn-pay:active {
     background-color: var(--pay-online-hover);
 }
 
@@ -413,7 +452,7 @@ header {
     color: var(--text-muted);
 }
 
-/* ADAPTACIÓN EN ESCRITORIO */
+/* RESPONSIVE */
 @media (min-width: 768px) {
     .header-container {
         flex-wrap: nowrap;
@@ -434,7 +473,6 @@ header {
     }
 }
 
-/* ADAPTACIÓN DOS COLUMNAS EN PANTALLAS MÓVILES */
 @media (max-width: 599px) {
     .products-grid {
         grid-template-columns: repeat(2, 1fr);
