@@ -2,10 +2,8 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <!-- ESTA LÍNEA ES CRUCIAL PARA CELULARES -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mi Comercio | Tienda Online</title>
-    <!-- RUTA RELATIVA CON SLASH NORMAL -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autoservicio | Tienda Online</title>
     <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
@@ -13,71 +11,41 @@
     <!-- HEADER -->
     <header>
         <div class="header-container">
-            <a href="#" class="logo">🛒 MiComercio</a>
-            <div class="search-bar">
-                <input type="text" placeholder="Buscar productos, marcas y más...">
-                <button>Buscar</button>
-            </div>
+            <a href="#" class="logo">
+                <span>🛒 Autoservicio</span>
+            </a>
+            
             <button class="cart-btn" onclick="toggleCart()">
                 🛒 Carrito (<span id="cart-count">0</span>)
             </button>
+
+            <div class="search-bar">
+                <input type="text" id="search-input" placeholder="Buscar productos, marcas y más..." onkeyup="filterProducts()">
+                <button onclick="filterProducts()">Buscar</button>
+            </div>
         </div>
     </header>
 
     <!-- BANNER PROMOCIONAL -->
     <section class="hero-banner">
-        <h1>Ofertas de la Semana</h1>
-        <p>Aprovechá hasta 30% OFF en productos seleccionados</p>
+        <h1>Ofertas de Autoservicio</h1>
+        <p>Hacé tu pedido online para retiro en local o envío a domicilio</p>
     </section>
 
     <!-- CONTENIDO PRINCIPAL -->
     <main class="main-container">
         <!-- CATEGORIAS -->
         <div class="categories">
-            <button class="cat-btn active">Todos</button>
-            <button class="cat-btn">Almacén</button>
-            <button class="cat-btn">Bebidas</button>
-            <button class="cat-btn">Lácteos</button>
-            <button class="cat-btn">Limpieza</button>
+            <button class="cat-btn active" onclick="selectCategory('Todos', this)">Todos</button>
+            <button class="cat-btn" onclick="selectCategory('Almacén', this)">Almacén</button>
+            <button class="cat-btn" onclick="selectCategory('Bebidas', this)">Bebidas</button>
+            <button class="cat-btn" onclick="selectCategory('Lácteos', this)">Lácteos</button>
+            <button class="cat-btn" onclick="selectCategory('Limpieza', this)">Limpieza</button>
         </div>
 
         <!-- GRILLA DE PRODUCTOS -->
-        <div class="products-grid">
-            <div class="product-card">
-                <div>
-                    <img src="https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?auto=format&fit=crop&w=400&q=80" class="product-img" alt="Aceite">
-                    <div class="product-title">Aceite Girasol 1.5L</div>
-                    <div class="product-price">$2.450</div>
-                </div>
-                <button class="add-btn" onclick="addToCart('Aceite Girasol 1.5L', 2450)">Agregar</button>
-            </div>
-
-            <div class="product-card">
-                <div>
-                    <img src="https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=400&q=80" class="product-img" alt="Leche">
-                    <div class="product-title">Leche Entera 1L</div>
-                    <div class="product-price">$1.100</div>
-                </div>
-                <button class="add-btn" onclick="addToCart('Leche Entera 1L', 1100)">Agregar</button>
-            </div>
-
-            <div class="product-card">
-                <div>
-                    <img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80" class="product-img" alt="Gaseosa">
-                    <div class="product-title">Gaseosa Cola 2.25L</div>
-                    <div class="product-price">$2.800</div>
-                </div>
-                <button class="add-btn" onclick="addToCart('Gaseosa Cola 2.25L', 2800)">Agregar</button>
-            </div>
-
-            <div class="product-card">
-                <div>
-                    <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=400&q=80" class="product-img" alt="Jugo">
-                    <div class="product-title">Jugo de Naranja 1L</div>
-                    <div class="product-price">$1.650</div>
-                </div>
-                <button class="add-btn" onclick="addToCart('Jugo de Naranja 1L', 1650)">Agregar</button>
-            </div>
+        <div class="products-grid" id="products-grid">
+            <!-- Renderizado dinámicamente con JavaScript -->
         </div>
     </main>
 
@@ -88,63 +56,238 @@
             <h3>Tu Carrito</h3>
             <button onclick="toggleCart()" style="background:none; border:none; font-size:20px; cursor:pointer;">✕</button>
         </div>
+        
         <div class="cart-items" id="cart-items">
-            <p style="color:#888; text-align:center; margin-top:20px;">El carrito está vacío</p>
+            <!-- Ítems del carrito -->
         </div>
-        <div style="border-top:1px solid #eee; padding-top:15px; margin-top:15px;">
-            <h4>Total: <span id="cart-total">$0</span></h4>
-            <button class="checkout-btn" onclick="alert('¡Redirigiendo a Pasarela de Pagos Segura (Mercado Pago)!')">Finalizar Compra</button>
+
+        <div class="cart-footer">
+            <div class="cart-total-row">
+                <span>Total:</span>
+                <span id="cart-total">$0</span>
+            </div>
+            <div class="checkout-actions">
+                <button class="btn-wsp" onclick="checkoutWhatsApp()">
+                    💬 Pedir por WhatsApp
+                </button>
+                <button class="btn-pay" onclick="checkoutOnline()">
+                    💳 Pagar con Mercado Pago / Tarjeta
+                </button>
+            </div>
         </div>
     </div>
 
     <script>
-        let cart = [];
+        // BASE DE DATOS LOCAL DE PRODUCTOS
+        const productsData = [
+            { id: 1, title: 'Aceite Girasol 1.5L', category: 'Almacén', price: 2450, img: 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?auto=format&fit=crop&w=400&q=80' },
+            { id: 2, title: 'Leche Entera 1L', category: 'Lácteos', price: 1100, img: 'https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=400&q=80' },
+            { id: 3, title: 'Gaseosa Cola 2.25L', category: 'Bebidas', price: 2800, img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80' },
+            { id: 4, title: 'Jugo de Naranja 1L', category: 'Bebidas', price: 1650, img: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=400&q=80' },
+            { id: 5, title: 'Detergente Lavavajillas 500ml', category: 'Limpieza', price: 1350, img: 'https://images.unsplash.com/photo-1585832770485-e68a5fc88280?auto=format&fit=crop&w=400&q=80' },
+            { id: 6, title: 'Arroz Largo Fino 1kg', category: 'Almacén', price: 1200, img: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80' }
+        ];
 
-        function toggleCart() {
-            const drawer = document.getElementById('cart-drawer');
-            const overlay = document.getElementById('cart-overlay');
-            drawer.classList.toggle('open');
-            overlay.style.display = drawer.classList.contains('open') ? 'block' : 'none';
-        }
+        let cart = {};
+        let productQuantities = {};
+        let currentCategory = 'Todos';
 
-        function addToCart(title, price) {
-            cart.push({ title, price });
+        // INICIALIZACIÓN
+        function init() {
+            productsData.forEach(p => productQuantities[p.id] = 1);
+            renderProducts();
             updateCart();
-            toggleCart();
         }
 
+        // RENDERIZAR GRILLA
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const searchKeyword = document.getElementById('search-input').value.toLowerCase();
+
+            const filtered = productsData.filter(p => {
+                const matchesCategory = (currentCategory === 'Todos' || p.category === currentCategory);
+                const matchesSearch = p.title.toLowerCase().includes(searchKeyword);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="no-results">No se encontraron productos que coincidan.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="product-card">
+                    <div>
+                        <img src="${p.img}" class="product-img" alt="${p.title}">
+                        <div class="product-title">${p.title}</div>
+                        <div class="product-price">$${p.price.toLocaleString('es-AR')}</div>
+                    </div>
+                    <div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button>
+                            <span class="qty-val" id="qty-${p.id}">${productQuantities[p.id] || 1}</span>
+                            <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+                        </div>
+                        <button class="add-btn" onclick="addToCart(${p.id})">Agregar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // CAMBIAR CANTIDAD EN TARJETA
+        function changeQty(id, delta) {
+            let current = productQuantities[id] || 1;
+            current += delta;
+            if (current < 1) current = 1;
+            productQuantities[id] = current;
+            const el = document.getElementById(`qty-${id}`);
+            if (el) el.innerText = current;
+        }
+
+        // SELECCIONAR CATEGORIA
+        function selectCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderProducts();
+        }
+
+        // FILTRAR POR BUSCADOR
+        function filterProducts() {
+            renderProducts();
+        }
+
+        // AGREGAR AL CARRITO
+        function addToCart(id) {
+            const qtyToAdd = productQuantities[id] || 1;
+            if (cart[id]) {
+                cart[id] += qtyToAdd;
+            } else {
+                cart[id] = qtyToAdd;
+            }
+            productQuantities[id] = 1; // Reset a 1
+            const el = document.getElementById(`qty-${id}`);
+            if (el) el.innerText = 1;
+
+            updateCart();
+            toggleCart(true);
+        }
+
+        // ACTUALIZAR CARRITO
         function updateCart() {
-            document.getElementById('cart-count').innerText = cart.length;
-            const itemsContainer = document.getElementById('cart-items');
-            
-            if(cart.length === 0) {
-                itemsContainer.innerHTML = '<p style="color:#888; text-align:center; margin-top:20px;">El carrito está vacío</p>';
-                document.getElementById('cart-total').innerText = '$0';
+            const cartContainer = document.getElementById('cart-items');
+            const cartCountEl = document.getElementById('cart-count');
+            const cartTotalEl = document.getElementById('cart-total');
+
+            const itemIds = Object.keys(cart);
+            let totalItems = 0;
+            let totalPrice = 0;
+
+            if (itemIds.length === 0) {
+                cartContainer.innerHTML = '<p style="color:#888; text-align:center; margin-top:20px;">El carrito está vacío</p>';
+                cartCountEl.innerText = '0';
+                cartTotalEl.innerText = '$0';
                 return;
             }
 
             let html = '';
-            let total = 0;
-            cart.forEach((item, index) => {
-                total += item.price;
+            itemIds.forEach(id => {
+                const product = productsData.find(p => p.id == id);
+                const qty = cart[id];
+                const subtotal = product.price * qty;
+
+                totalItems += qty;
+                totalPrice += subtotal;
+
                 html += `
                     <div class="cart-item">
                         <div>
-                            <strong>${item.title}</strong><br>
-                            <small>$${item.price}</small>
+                            <div class="cart-item-title">${product.title}</div>
+                            <div class="cart-item-sub">$${product.price.toLocaleString('es-AR')} x ${qty} = $${subtotal.toLocaleString('es-AR')}</div>
                         </div>
-                        <button onclick="removeItem(${index})" style="background:none; border:none; color:red; cursor:pointer;">Eliminar</button>
+                        <div class="cart-item-actions">
+                            <div class="cart-item-qty">
+                                <button onclick="updateCartQty(${id}, -1)">-</button>
+                                <span>${qty}</span>
+                                <button onclick="updateCartQty(${id}, 1)">+</button>
+                            </div>
+                            <button onclick="removeFromCart(${id})" style="background:none; border:none; color:red; cursor:pointer; font-size:16px;">✕</button>
+                        </div>
                     </div>
                 `;
             });
-            itemsContainer.innerHTML = html;
-            document.getElementById('cart-total').innerText = '$' + total.toLocaleString();
+
+            cartContainer.innerHTML = html;
+            cartCountEl.innerText = totalItems;
+            cartTotalEl.innerText = '$' + totalPrice.toLocaleString('es-AR');
         }
 
-        function removeItem(index) {
-            cart.splice(index, 1);
+        function updateCartQty(id, delta) {
+            if (cart[id]) {
+                cart[id] += delta;
+                if (cart[id] <= 0) {
+                    delete cart[id];
+                }
+            }
             updateCart();
         }
+
+        function removeFromCart(id) {
+            delete cart[id];
+            updateCart();
+        }
+
+        function toggleCart(forceOpen = false) {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-overlay');
+            if (forceOpen) {
+                drawer.classList.add('open');
+                overlay.style.display = 'block';
+            } else {
+                drawer.classList.toggle('open');
+                overlay.style.display = drawer.classList.contains('open') ? 'block' : 'none';
+            }
+        }
+
+        // OPCIÓN 1: CHECKOUT WHATSAPP
+        function checkoutWhatsApp() {
+            const itemIds = Object.keys(cart);
+            if (itemIds.length === 0) {
+                alert('El carrito está vacío');
+                return;
+            }
+
+            const phone = "5491112345678"; // Reemplazar con el número real del comercio
+            let message = "¡Hola! Quisiera realizar el siguiente pedido para el Autoservicio:\n\n";
+            let total = 0;
+
+            itemIds.forEach(id => {
+                const p = productsData.find(item => item.id == id);
+                const qty = cart[id];
+                const sub = p.price * qty;
+                total += sub;
+                message += `• ${qty}x ${p.title} ($${sub.toLocaleString('es-AR')})\n`;
+            });
+
+            message += `\n*TOTAL: $${total.toLocaleString('es-AR')}*`;
+            message += `\n\n¿Tienen disponibilidad para envío/retiro?`;
+
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // OPCIÓN 2: CHECKOUT PAGO ONLINE
+        function checkoutOnline() {
+            const itemIds = Object.keys(cart);
+            if (itemIds.length === 0) {
+                alert('El carrito está vacío');
+                return;
+            }
+            alert('¡Redirigiendo a la pasarela de pagos segura (Mercado Pago / Tarjetas)!');
+        }
+
+        // EJECUTAR AL Cargar
+        window.onload = init;
     </script>
 </body>
 </html>
