@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Comercio | Tienda Online</title>
+    <!-- Ruta actualizada a la carpeta css -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-container">
+            <a href="#" class="logo">🛒 MiComercio</a>
+            <div class="search-bar">
+                <input type="text" placeholder="Buscar productos, marcas y más...">
+                <button>Buscar</button>
+            </div>
+            <button class="cart-btn" onclick="toggleCart()">
+                🛒 Carrito (<span id="cart-count">0</span>)
+            </button>
+        </div>
+    </header>
+
+    <!-- BANNER PROMOCIONAL -->
+    <section class="hero-banner">
+        <h1>Ofertas de la Semana</h1>
+        <p>Aprovechá hasta 30% OFF en productos seleccionados</p>
+    </section>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-container">
+        <!-- CATEGORIAS -->
+        <div class="categories">
+            <button class="cat-btn active">Todos</button>
+            <button class="cat-btn">Almacén</button>
+            <button class="cat-btn">Bebidas</button>
+            <button class="cat-btn">Lácteos</button>
+            <button class="cat-btn">Limpieza</button>
+        </div>
+
+        <!-- GRILLA DE PRODUCTOS -->
+        <div class="products-grid">
+            <div class="product-card">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?auto=format&fit=crop&w=400&q=80" class="product-img" alt="Aceite">
+                    <div class="product-title">Aceite Girasol 1.5L</div>
+                    <div class="product-price">$2.450</div>
+                </div>
+                <button class="add-btn" onclick="addToCart('Aceite Girasol 1.5L', 2450)">Agregar</button>
+            </div>
+
+            <div class="product-card">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=400&q=80" class="product-img" alt="Leche">
+                    <div class="product-title">Leche Entera 1L</div>
+                    <div class="product-price">$1.100</div>
+                </div>
+                <button class="add-btn" onclick="addToCart('Leche Entera 1L', 1100)">Agregar</button>
+            </div>
+
+            <div class="product-card">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80" class="product-img" alt="Gaseosa">
+                    <div class="product-title">Gaseosa Cola 2.25L</div>
+                    <div class="product-price">$2.800</div>
+                </div>
+                <button class="add-btn" onclick="addToCart('Gaseosa Cola 2.25L', 2800)">Agregar</button>
+            </div>
+
+            <div class="product-card">
+                <div>
+                    <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=400&q=80" class="product-img" alt="Jugo">
+                    <div class="product-title">Jugo de Naranja 1L</div>
+                    <div class="product-price">$1.650</div>
+                </div>
+                <button class="add-btn" onclick="addToCart('Jugo de Naranja 1L', 1650)">Agregar</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- OVERLAY & CARRITO LATERAL -->
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h3>Tu Carrito</h3>
+            <button onclick="toggleCart()" style="background:none; border:none; font-size:20px; cursor:pointer;">✕</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <p style="color:#888; text-align:center; margin-top:20px;">El carrito está vacío</p>
+        </div>
+        <div style="border-top:1px solid #eee; padding-top:15px; margin-top:15px;">
+            <h4>Total: <span id="cart-total">$0</span></h4>
+            <button class="checkout-btn" onclick="alert('¡Redirigiendo a Pasarela de Pagos Segura (Mercado Pago)!')">Finalizar Compra</button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+
+        function toggleCart() {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-overlay');
+            drawer.classList.toggle('open');
+            overlay.style.display = drawer.classList.contains('open') ? 'block' : 'none';
+        }
+
+        function addToCart(title, price) {
+            cart.push({ title, price });
+            updateCart();
+            toggleCart();
+        }
+
+        function updateCart() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const itemsContainer = document.getElementById('cart-items');
+            
+            if(cart.length === 0) {
+                itemsContainer.innerHTML = '<p style="color:#888; text-align:center; margin-top:20px;">El carrito está vacío</p>';
+                document.getElementById('cart-total').innerText = '$0';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                html += `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${item.title}</strong><br>
+                            <small>$${item.price}</small>
+                        </div>
+                        <button onclick="removeItem(${index})" style="background:none; border:none; color:red; cursor:pointer;">Eliminar</button>
+                    </div>
+                `;
+            });
+            itemsContainer.innerHTML = html;
+            document.getElementById('cart-total').innerText = '$' + total.toLocaleString();
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+    </script>
+</body>
+</html>
