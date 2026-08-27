@@ -3,73 +3,201 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrador | Autoservicio</title>
+    <title>Panel Administrador | Las Marias</title>
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-    <header>
-        <div class="header-container">
-            <a href="index.html" class="logo">
-                <span>⚙️ Panel de Control</span>
-            </a>
-            <a href="index.html" class="cart-btn" style="text-decoration: none;">
-                👀 Ver Tienda
-            </a>
+    <!-- ==================== LOGIN ==================== -->
+    <div class="login-screen" id="login-screen">
+        <div class="login-card">
+            <h1>⚙️ Panel de Control</h1>
+            <p>Las Marias — acceso solo para administración</p>
+            <form onsubmit="loginAdmin(event)">
+                <div class="form-field">
+                    <label>Email</label>
+                    <input type="email" id="login-email" required autocomplete="username">
+                </div>
+                <div class="form-field">
+                    <label>Contraseña</label>
+                    <input type="password" id="login-pass" required autocomplete="current-password">
+                </div>
+                <div id="login-error" class="status-msg err" style="display:none;"></div>
+                <button type="submit" class="admin-btn">Ingresar</button>
+            </form>
         </div>
-    </header>
+    </div>
 
-    <main class="main-container" style="margin-top: 30px;">
-        <div class="admin-panel" style="flex-direction: column; align-items: flex-start; gap: 20px; padding: 24px;">
-            <h2>📊 Carga de Precios y Productos</h2>
-            <p style="font-size: 14px; color: var(--text-muted);">
-                Subí el archivo <strong>ppp.csv</strong> exportado desde la caja registradora para actualizar la tienda automáticamente.
-            </p>
-
-            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px;">
-                <label for="csv-file" class="admin-btn" style="font-size: 15px; padding: 12px 20px;">
-                    📂 Cargar ppp.csv de Caja
-                </label>
-                <input type="file" id="csv-file" accept=".csv" onchange="cargarCSVDirecto(event)" style="display: none;">
-
-                <button type="button" class="admin-btn" style="background-color: #757575; font-size: 15px; padding: 12px 20px;" onclick="restablecerPredeterminados()">
-                    🔄 Restablecer a Datos Iniciales
-                </button>
+    <!-- ==================== PANEL ==================== -->
+    <div id="panel-screen" style="display:none;">
+        <header>
+            <div class="header-container">
+                <a href="index.html" class="logo">⚙️ Panel de Control</a>
+                <div style="display:flex; gap:10px;">
+                    <a href="index.html" class="cart-btn" style="text-decoration:none;">👀 Ver Tienda</a>
+                    <button class="cart-btn" onclick="logoutAdmin()" type="button">🚪 Salir</button>
+                </div>
             </div>
+        </header>
 
-            <div id="status-message" style="margin-top: 15px; font-weight: bold; font-size: 14px;"></div>
-        </div>
-        <!-- BLOQUE: Carga de Fotos -->
-<div class="admin-panel" style="flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; margin-top: 24px;">
-    <h2>📸 Vincular Fotos a Productos</h2>
-    <p style="font-size: 14px; color: var(--text-muted);">
-        Asociá imágenes a los productos cargados usando su código de barras.
-    </p>
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; width: 100%; max-width: 600px; margin-top: 8px;">
-        <div style="display: flex; flex-direction: column; gap: 6px;">
-            <label for="img-barcode" style="font-size: 13px; font-weight: 600; color: #444;">Código de Barras</label>
-            <input type="text" id="img-barcode" placeholder="Ej: 7791234567890" style="padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; width: 100%; background: #fafafa;">
+        <div class="admin-tabs">
+            <button class="admin-tab active" onclick="cambiarTab('resumen', this)">📊 Resumen</button>
+            <button class="admin-tab" onclick="cambiarTab('precios', this)">💰 Precios y Stock</button>
+            <button class="admin-tab" onclick="cambiarTab('fotos', this)">📸 Fotos</button>
+            <button class="admin-tab" onclick="cambiarTab('pedidos', this)">🧾 Pedidos</button>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 6px;">
-            <label style="font-size: 13px; font-weight: 600; color: #444;">Seleccionar Imagen</label>
-            <label for="img-file" class="admin-btn" style="background-color: #ffffff; color: var(--text-color, #333); border: 1px solid #ccc; font-size: 14px; padding: 11px 16px; text-align: center; justify-content: center; width: 100%;">
-                🖼️ Seleccionar Foto
-            </label>
-            <input type="file" id="img-file" accept="image/*" onchange="mostrarNombreArchivo(event)" style="display: none;">
-            <span id="file-name" style="font-size: 12px; color: #777; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Ningún archivo seleccionado</span>
-        </div>
+        <main class="main-container" style="margin-top:16px;">
+
+            <!-- ===== TAB RESUMEN ===== -->
+            <section class="admin-section active" id="tab-resumen">
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-label">Productos cargados</div>
+                        <div class="stat-value" id="stat-total-productos">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Sin stock</div>
+                        <div class="stat-value" id="stat-sin-stock">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Valor de inventario</div>
+                        <div class="stat-value" id="stat-valor-inventario">$0</div>
+                    </div>
+                </div>
+                <div class="admin-panel">
+                    <h2>👋 ¿Cómo seguir?</h2>
+                    <p class="panel-desc">
+                        Cargá o actualizá tu catálogo desde <strong>Precios y Stock</strong>, vinculá fotos desde <strong>Fotos</strong>,
+                        y mirá los pedidos entrantes en <strong>Pedidos</strong>. Cuando marcás un pedido como "Entregado",
+                        el stock se descuenta automáticamente.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ===== TAB PRECIOS Y STOCK ===== -->
+            <section class="admin-section" id="tab-precios">
+
+                <div class="admin-panel">
+                    <h2>📂 Carga masiva por CSV de caja</h2>
+                    <p class="panel-desc">Subí el archivo <strong>ppp.csv</strong> exportado desde la caja registradora. Actualiza precio y categoría; si el producto ya existía, respeta el stock cargado.</p>
+                    <label for="csv-file" class="admin-btn">📂 Cargar ppp.csv de Caja</label>
+                    <input type="file" id="csv-file" accept=".csv" onchange="cargarCSVDirecto(event)" style="display:none;">
+                    <div id="status-csv" class="status-msg"></div>
+                </div>
+
+                <div class="admin-panel">
+                    <h2>📈 Aumento / descuento masivo de precios</h2>
+                    <p class="panel-desc">Aplicá un porcentaje a todos los productos o solo a una categoría. Usá un número negativo (ej: -10) para hacer un descuento.</p>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Porcentaje (%)</label>
+                            <input type="number" id="bulk-percent" placeholder="Ej: 8 (aumento) o -10 (descuento)">
+                        </div>
+                        <div class="form-field">
+                            <label>Categoría</label>
+                            <select id="bulk-category"><option value="__ALL__">Todas las categorías</option></select>
+                        </div>
+                        <div class="form-field">
+                            <label>&nbsp;</label>
+                            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; padding:11px 0;">
+                                <input type="checkbox" id="bulk-round" checked style="width:auto;"> Redondear a $10
+                            </label>
+                        </div>
+                    </div>
+                    <button class="admin-btn gold" style="margin-top:14px;" onclick="aplicarAumentoMasivo()">Aplicar a todos los seleccionados</button>
+                    <div id="status-bulk" class="status-msg"></div>
+                </div>
+
+                <div class="admin-panel">
+                    <h2>✏️ Editar productos uno por uno</h2>
+                    <p class="panel-desc">Cambiá nombre, categoría, precio o stock de cualquier producto y guardá solo esa fila. También podés cargar un producto nuevo a mano.</p>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="product-search-admin" placeholder="🔎 Buscar por nombre o código..." onkeyup="filtrarTablaProductos()" style="flex:1; min-width:200px; padding:11px 12px; border:1px solid var(--line); border-radius:7px; background:var(--cream);">
+                        <button class="admin-btn secondary" onclick="abrirModalNuevoProducto()">➕ Nuevo producto</button>
+                    </div>
+
+                    <div class="form-grid" id="new-product-form" style="display:none; margin-top:14px; background:var(--cream); padding:14px; border-radius:8px;">
+                        <div class="form-field"><label>Código de barras</label><input type="text" id="new-prod-id"></div>
+                        <div class="form-field"><label>Nombre</label><input type="text" id="new-prod-title"></div>
+                        <div class="form-field"><label>Categoría</label><input type="text" id="new-prod-category"></div>
+                        <div class="form-field"><label>Precio</label><input type="number" id="new-prod-price"></div>
+                        <div class="form-field"><label>Stock</label><input type="number" id="new-prod-stock"></div>
+                        <div class="form-field" style="justify-content:flex-end;"><button class="admin-btn" onclick="crearProductoManual()">Crear producto</button></div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Foto</th><th>Código</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Reservado</th><th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table-body"></tbody>
+                        </table>
+                    </div>
+                    <div id="status-tabla" class="status-msg"></div>
+                </div>
+            </section>
+
+            <!-- ===== TAB FOTOS ===== -->
+            <section class="admin-section" id="tab-fotos">
+                <div class="admin-panel">
+                    <h2>📸 Vincular fotos a productos</h2>
+                    <p class="panel-desc">Asociá una imagen a un producto usando su código de barras. La foto se comprime automáticamente antes de guardarse.</p>
+
+                    <div class="form-grid" style="max-width:600px;">
+                        <div class="form-field">
+                            <label>Código de Barras</label>
+                            <input type="text" id="img-barcode" placeholder="Ej: 7791234567890">
+                        </div>
+                        <div class="form-field">
+                            <label>Seleccionar Imagen</label>
+                            <label for="img-file" class="admin-btn secondary" style="justify-content:center;">🖼️ Seleccionar Foto</label>
+                            <input type="file" id="img-file" accept="image/*" onchange="mostrarNombreArchivo(event)" style="display:none;">
+                            <span id="file-name" style="font-size:12px; color:var(--ink-muted);">Ningún archivo seleccionado</span>
+                        </div>
+                    </div>
+
+                    <button class="admin-btn" style="margin-top:14px;" onclick="guardarFotoDB()">💾 Guardar Imagen</button>
+                    <div id="img-status" style="margin-top:10px; font-weight:600; font-size:13.5px;"></div>
+                </div>
+            </section>
+
+            <!-- ===== TAB PEDIDOS ===== -->
+            <section class="admin-section" id="tab-pedidos">
+                <div class="admin-panel">
+                    <h2>🧾 Pedidos</h2>
+                    <p class="panel-desc">Cuando confirmás el pago de un pedido, marcalo como "Confirmar" y luego "Marcar entregado" — ahí se descuenta el stock reservado.</p>
+                </div>
+                <div class="orders-board">
+                    <div class="order-column">
+                        <h3>🟡 Pendientes <span class="order-count" id="count-pendiente">0</span></h3>
+                        <div id="col-pendiente"></div>
+                    </div>
+                    <div class="order-column">
+                        <h3>🟢 Confirmados <span class="order-count" id="count-confirmado">0</span></h3>
+                        <div id="col-confirmado"></div>
+                    </div>
+                    <div class="order-column">
+                        <h3>✅ Entregados <span class="order-count" id="count-entregado">0</span></h3>
+                        <div id="col-entregado"></div>
+                    </div>
+                    <div class="order-column">
+                        <h3>🔴 Cancelados <span class="order-count" id="count-cancelado">0</span></h3>
+                        <div id="col-cancelado"></div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
     </div>
 
-    <div style="display: flex; gap: 12px; align-items: center; margin-top: 8px; flex-wrap: wrap;">
-        <button type="button" class="admin-btn" style="font-size: 15px; padding: 12px 24px;" onclick="guardarFotoDB()">
-            💾 Guardar Imagen
-        </button>
-        <div id="img-status" style="font-weight: 600; font-size: 14px;"></div>
-    </div>
-</div>
-    </main>
+    <!-- FIREBASE (SDK compat, sin necesidad de build) -->
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
 
     <script src="js/admin.js"></script>
 </body>

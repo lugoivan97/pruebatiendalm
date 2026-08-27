@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // PRODUCTOS: cualquiera puede leer el catálogo (para que la tienda
+    // funcione sin login), pero solo un admin logueado puede escribir.
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // FOTOS DE PRODUCTOS: mismo criterio que productos.
+    match /productImages/{imageId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // PEDIDOS: cualquiera puede CREAR un pedido (el cliente no tiene login),
+    // pero solo un admin logueado puede leerlos, editarlos o borrarlos.
+    // Esto evita que alguien "espíe" pedidos ajenos o los modifique.
+    match /orders/{orderId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+
+    // CONFIGURACIÓN GENERAL (ej: número de WhatsApp, % de aumento por defecto)
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}

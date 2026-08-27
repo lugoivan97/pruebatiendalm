@@ -1,87 +1,65 @@
-// PRODUCTOS BASE PREDETERMINADOS (FALLBACK)
-const defaultProducts = [
-    { id: '1', title: 'Aceite Girasol 1.5L', category: 'ALMACEN', price: 2450, img: 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?auto=format&fit=crop&w=400&q=80' },
-    { id: '2', title: 'Leche Entera 1L', category: 'LACTEOS', price: 1100, img: 'https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=400&q=80' },
-    { id: '3', title: 'Gaseosa Cola 2.25L', category: 'BEBIDAS', price: 2800, img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80' },
-    { id: '4', title: 'Jugo de Naranja 1L', category: 'BEBIDAS', price: 1650, img: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=400&q=80' },
-    { id: '5', title: 'Detergente Lavavajillas 500ml', category: 'LIMPIEZA', price: 1350, img: 'https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?auto=format&fit=crop&w=400&q=80' },
-    { id: '6', title: 'Arroz Largo Fino 1kg', category: 'ALMACEN', price: 1200, img: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80' }
-];
+// ==========================================================
+// TIENDA — LAS MARIAS
+// Requiere: firebase-config.js cargado antes que este archivo
+// ==========================================================
 
-// ESTADOS DE LA APLICACIÓN
-let productImages = {}; // Guardará las fotos de la base de datos
-let productsData = [];
-let cart = {};
-let productQuantities = {};
+let productsData = [];       // catálogo en memoria (espejo de Firestore)
+let productImages = {};      // fotos por id de producto
+let cart = {};                // { productId: cantidad }
+let productQuantities = {};   // cantidad seleccionada en cada card antes de agregar
 let currentCategory = 'Todos';
+let unsubscribeProducts = null;
 
-// INICIALIZACIÓN
 function init() {
-    const savedProducts = localStorage.getItem('autoservicio_productos');
-    if (savedProducts) {
-        productsData = JSON.parse(savedProducts);
-    } else {
-        productsData = [...defaultProducts];
-    }
-    productsData.forEach(p => productQuantities[p.id] = 1);
-    
-    cargarImagenesDB(); // Llamamos a la DB antes de renderizar
-}
+    // Escucha en tiempo real: si vos cambiás un precio o el stock desde el
+    // panel admin, todos los clientes con la tienda abierta lo ven al toque.
+    unsubscribeProducts = db.collection('products').onSnapshot(snapshot => {
+        productsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        productsData.forEach(p => {
+            if (!(p.id in productQuantities)) productQuantities[p.id] = 1;
+        });
+        renderCategories();
+        renderProducts();
+    }, err => {
+        console.error('Error leyendo productos:', err);
+        document.getElementById('products-grid').innerHTML =
+            '<div class="no-results">No se pudo cargar el catálogo. Revisá tu conexión.</div>';
+    });
 
-function cargarImagenesDB() {
-    const request = indexedDB.open("AutoservicioDB", 1);
-    
-    request.onupgradeneeded = (e) => {
-        let tempDb = e.target.result;
-        if (!tempDb.objectStoreNames.contains('imagenes')) {
-            tempDb.createObjectStore('imagenes', { keyPath: 'id' });
-        }
-    };
+    db.collection('productImages').onSnapshot(snapshot => {
+        snapshot.docChanges().forEach(change => {
+            if (change.type === 'removed') {
+                delete productImages[change.doc.id];
+            } else {
+                productImages[change.doc.id] = change.doc.data().data;
+            }
+        });
+        renderProducts();
+    });
 
-    request.onsuccess = (e) => {
-        let tempDb = e.target.result;
-        if (!tempDb.objectStoreNames.contains('imagenes')) {
-            finalizarCarga(); return;
-        }
-        
-        const transaction = tempDb.transaction(['imagenes'], 'readonly');
-        const store = transaction.objectStore('imagenes');
-        const getAll = store.getAll();
-
-        getAll.onsuccess = () => {
-            // Guardamos las imágenes vinculadas en memoria
-            getAll.result.forEach(imgObj => {
-                productImages[imgObj.id] = imgObj.data; 
-            });
-            finalizarCarga();
-        };
-    };
-    request.onerror = () => finalizarCarga();
-}
-
-function finalizarCarga() {
-    renderCategories();
-    renderProducts();
     updateCart();
 }
 
-// RENDERIZAR BOTONES DE CATEGORÍAS
+function stockDisponible(p) {
+    const stock = Number(p.stock || 0);
+    const reservado = Number(p.reserved || 0);
+    return Math.max(0, stock - reservado);
+}
+
 function renderCategories() {
     const container = document.getElementById('categories-bar');
     if (!container) return;
-
     const categoriesSet = new Set(productsData.map(p => p.category));
-    const categories = ['Todos', ...Array.from(categoriesSet)];
+    const categories = ['Todos', ...Array.from(categoriesSet).sort()];
 
     container.innerHTML = categories.map(cat => `
-        <button class="cat-btn ${cat === currentCategory ? 'active' : ''}" 
-                onclick="selectCategory('${cat}', this)" type="button">
+        <button class="cat-btn ${cat === currentCategory ? 'active' : ''}"
+                onclick="selectCategory('${cat.replace(/'/g, "\\'")}', this)" type="button">
             ${cat}
         </button>
     `).join('');
 }
 
-// RENDERIZAR GRILLA
 function renderProducts() {
     const grid = document.getElementById('products-grid');
     const searchInput = document.getElementById('search-input');
@@ -98,28 +76,48 @@ function renderProducts() {
         return;
     }
 
-    grid.innerHTML = filtered.map(p => `
+    grid.innerHTML = filtered.map(p => {
+        const disponible = stockDisponible(p);
+        const sinStock = disponible <= 0;
+        const pocoStock = !sinStock && disponible <= 3;
+        const qty = productQuantities[p.id] || 1;
+
+        let stockTagHtml = '';
+        if (sinStock) stockTagHtml = '<span class="stock-tag out">Sin stock</span>';
+        else if (pocoStock) stockTagHtml = `<span class="stock-tag low">¡Últimas ${disponible}!</span>`;
+
+        return `
         <div class="product-card">
             <div>
-                <img src="${productImages[p.id] || p.img}" class="product-img" alt="${p.title}">                <div class="product-title">${p.title}</div>
-                <div class="product-price">$${p.price.toLocaleString('es-AR')}</div>
+                <div class="product-img-wrap">
+                    <img src="${productImages[p.id] || p.img || 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?auto=format&fit=crop&w=400&q=80'}" class="product-img" alt="${p.title}">
+                    ${stockTagHtml}
+                </div>
+                <div class="product-title">${p.title}</div>
+                <div class="product-price">$${Number(p.price || 0).toLocaleString('es-AR')}</div>
             </div>
             <div>
                 <div class="qty-controls">
-                    <button class="qty-btn" type="button" onclick="changeQty('${p.id}', -1)">-</button>
-                    <span class="qty-val" id="qty-${p.id}">${productQuantities[p.id] || 1}</span>
-                    <button class="qty-btn" type="button" onclick="changeQty('${p.id}', 1)">+</button>
+                    <button class="qty-btn" type="button" onclick="changeQty('${p.id}', -1)" ${sinStock ? 'disabled' : ''}>-</button>
+                    <span class="qty-val" id="qty-${p.id}">${qty}</span>
+                    <button class="qty-btn" type="button" onclick="changeQty('${p.id}', 1)" ${sinStock ? 'disabled' : ''}>+</button>
                 </div>
-                <button class="add-btn" type="button" onclick="addToCart('${p.id}')">Agregar</button>
+                <button class="add-btn" type="button" onclick="addToCart('${p.id}')" ${sinStock ? 'disabled' : ''}>
+                    ${sinStock ? 'Sin stock' : 'Agregar'}
+                </button>
             </div>
         </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 function changeQty(id, delta) {
+    const product = productsData.find(p => p.id === id);
+    const disponible = product ? stockDisponible(product) : 999;
     let current = productQuantities[id] || 1;
     current += delta;
     if (current < 1) current = 1;
+    if (current > disponible) current = disponible;
     productQuantities[id] = current;
     const el = document.getElementById(`qty-${id}`);
     if (el) el.innerText = current;
@@ -132,18 +130,21 @@ function selectCategory(cat, btn) {
     renderProducts();
 }
 
-function filterProducts() {
-    renderProducts();
-}
+function filterProducts() { renderProducts(); }
 
 function addToCart(id) {
+    const product = productsData.find(p => p.id === id);
+    if (!product) return;
+    const disponible = stockDisponible(product);
+    const yaEnCarrito = cart[id] || 0;
     const qtyToAdd = productQuantities[id] || 1;
-    if (cart[id]) {
-        cart[id] += qtyToAdd;
-    } else {
-        cart[id] = qtyToAdd;
+
+    if (yaEnCarrito + qtyToAdd > disponible) {
+        alert(`Solo quedan ${disponible} unidades disponibles de "${product.title}".`);
+        return;
     }
 
+    cart[id] = yaEnCarrito + qtyToAdd;
     productQuantities[id] = 1;
     const el = document.getElementById(`qty-${id}`);
     if (el) el.innerText = 1;
@@ -170,12 +171,10 @@ function updateCart() {
 
     let html = '';
     itemIds.forEach(id => {
-        const product = productsData.find(p => p.id == id);
+        const product = productsData.find(p => p.id === id);
         if (!product) return;
-
         const qty = cart[id];
         const subtotal = product.price * qty;
-
         totalItems += qty;
         totalPrice += subtotal;
 
@@ -191,7 +190,7 @@ function updateCart() {
                         <span>${qty}</span>
                         <button type="button" onclick="updateCartQty('${id}', 1)">+</button>
                     </div>
-                    <button type="button" onclick="removeFromCart('${id}')" style="background:none; border:none; color:red; cursor:pointer; font-size:16px;">✕</button>
+                    <button type="button" onclick="removeFromCart('${id}')" style="background:none; border:none; color:#B3261E; cursor:pointer; font-size:16px;">✕</button>
                 </div>
             </div>
         `;
@@ -203,11 +202,12 @@ function updateCart() {
 }
 
 function updateCartQty(id, delta) {
+    const product = productsData.find(p => p.id === id);
+    const disponible = product ? stockDisponible(product) : 999;
     if (cart[id]) {
         cart[id] += delta;
-        if (cart[id] <= 0) {
-            delete cart[id];
-        }
+        if (cart[id] > disponible) cart[id] = disponible;
+        if (cart[id] <= 0) delete cart[id];
     }
     updateCart();
 }
@@ -229,41 +229,113 @@ function toggleCart(forceOpen = false) {
     }
 }
 
-function checkoutWhatsApp() {
+// ---------- ARMADO DEL PEDIDO (reserva de stock + ticket) ----------
+
+function generarNumeroTicket() {
+    const fecha = new Date();
+    const yymmdd = fecha.toISOString().slice(2, 10).replace(/-/g, '');
+    const rand = Math.floor(Math.random() * 900 + 100);
+    return `${yymmdd}-${rand}`;
+}
+
+async function confirmarPedido(metodoEntrega) {
     const itemIds = Object.keys(cart);
     if (itemIds.length === 0) {
         alert('El carrito está vacío');
-        return;
+        return null;
     }
 
-    const phone = "5491112345678";
-    let message = "¡Hola! Quisiera realizar el siguiente pedido para el Autoservicio:\n\n";
-    let total = 0;
-
-    itemIds.forEach(id => {
-        const p = productsData.find(item => item.id == id);
-        if (p) {
-            const qty = cart[id];
-            const sub = p.price * qty;
-            total += sub;
-            message += `• ${qty}x ${p.title} ($${sub.toLocaleString('es-AR')})\n`;
-        }
+    const items = itemIds.map(id => {
+        const p = productsData.find(prod => prod.id === id);
+        const qty = cart[id];
+        return { id, title: p.title, price: p.price, qty, subtotal: p.price * qty };
     });
+    const total = items.reduce((acc, it) => acc + it.subtotal, 0);
+    const ticketNumber = generarNumeroTicket();
 
-    message += `\n*TOTAL: $${total.toLocaleString('es-AR')}*`;
-    message += `\n\n¿Tienen disponibilidad para envío/retiro?`;
+    try {
+        // Transacción: reserva stock de todos los productos a la vez.
+        // Si alguno se quedó sin stock justo antes de confirmar, se cancela
+        // todo el pedido y avisamos, en vez de dejarlo a medias.
+        await db.runTransaction(async (tx) => {
+            const refs = items.map(it => db.collection('products').doc(it.id));
+            const snaps = await Promise.all(refs.map(ref => tx.get(ref)));
 
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            snaps.forEach((snap, i) => {
+                const data = snap.data();
+                const disponible = (Number(data.stock || 0)) - (Number(data.reserved || 0));
+                if (disponible < items[i].qty) {
+                    throw new Error(`Sin stock suficiente de "${items[i].title}". Actualizá el carrito.`);
+                }
+            });
+
+            snaps.forEach((snap, i) => {
+                const ref = refs[i];
+                const nuevoReservado = (Number(snap.data().reserved || 0)) + items[i].qty;
+                tx.update(ref, { reserved: nuevoReservado });
+            });
+
+            const orderRef = db.collection('orders').doc();
+            tx.set(orderRef, {
+                ticketNumber,
+                items,
+                total,
+                metodoEntrega: metodoEntrega || 'No especificado',
+                status: 'pendiente',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        });
+
+        return { items, total, ticketNumber };
+    } catch (err) {
+        console.error(err);
+        alert(err.message || 'No pudimos confirmar el pedido, intentá de nuevo.');
+        return null;
+    }
+}
+
+function armarTicketTexto(pedido) {
+    const fecha = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+    let msg = '';
+    msg += `🧾 *${NOMBRE_TIENDA}*\n`;
+    msg += `Pedido N° *${pedido.ticketNumber}*\n`;
+    msg += `${fecha}\n`;
+    msg += `- - - - - - - - - - - - - -\n`;
+    pedido.items.forEach(it => {
+        msg += `${it.qty}x ${it.title}\n`;
+        msg += `   $${it.price.toLocaleString('es-AR')} c/u = $${it.subtotal.toLocaleString('es-AR')}\n`;
+    });
+    msg += `- - - - - - - - - - - - - -\n`;
+    msg += `*TOTAL: $${pedido.total.toLocaleString('es-AR')}*\n\n`;
+    msg += `¿Tienen disponibilidad para envío/retiro? 🙏`;
+    return msg;
+}
+
+async function checkoutWhatsApp() {
+    const pedido = await confirmarPedido('A coordinar por WhatsApp');
+    if (!pedido) return;
+
+    const mensaje = armarTicketTexto(pedido);
+    const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(mensaje)}`;
+
+    cart = {};
+    updateCart();
+    toggleCart(false);
     window.open(url, '_blank');
 }
 
-function checkoutOnline() {
-    const itemIds = Object.keys(cart);
-    if (itemIds.length === 0) {
-        alert('El carrito está vacío');
-        return;
-    }
-    alert('¡Redirigiendo a la pasarela de pagos segura!');
+async function checkoutOnline() {
+    // Placeholder: acá se conecta más adelante Mercado Pago / pasarela.
+    // Ya queda armada la reserva de stock y el pedido en Firestore,
+    // así que integrar el pago después es solo agregar el cobro real.
+    const pedido = await confirmarPedido('Pago online');
+    if (!pedido) return;
+
+    alert(`Pedido N° ${pedido.ticketNumber} registrado. La pasarela de pago se conecta próximamente — por ahora coordiná el pago por WhatsApp.`);
+    cart = {};
+    updateCart();
+    toggleCart(false);
 }
 
 window.addEventListener('DOMContentLoaded', init);
